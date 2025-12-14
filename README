@@ -1,0 +1,145 @@
+
+# Go Backend Template
+
+Template de projet backend en Go prêt pour le développement et le Docker.
+
+Ce template inclut :
+- Structure de projet modulable : controller, service, repository, model, route, security
+- Hot reload avec **Air**
+- Debug avec **Delve**
+- Docker + DevContainer pour VSCode
+
+
+## Structure du projet
+
+
+go-backend-template/
+├── cmd/
+│   └── api/
+│       └── main.go
+├── internal/
+│   ├── controller/
+│   ├── service/
+│   ├── repository/
+│   ├── model/
+│   ├── route/
+│   └── security/
+├── .devcontainer/
+│   ├── Dockerfile
+│   └── devcontainer.json
+├── go.mod
+└── .air.toml
+
+
+- **cmd/api/main.go** : point d’entrée de l’application  
+- **internal/** : logique métier et API interne  
+- **.devcontainer/** : configuration du devcontainer pour VSCode  
+- **.air.toml** : configuration pour le hot reload  
+
+
+## Prérequis
+
+- Docker et Docker Desktop  
+- VSCode avec l’extension Remote - Containers  
+- Go >= 1.25  
+
+
+## Lancer le projet
+
+### 1. Avec Docker Desktop / DevContainer
+
+1. Ouvrir le projet dans VSCode  
+2. Cliquer sur **Reopen in Container**  
+3. Le projet est disponible dans `/workspace`  
+4. Installer les dépendances Go si besoin :
+
+
+go mod tidy
+
+
+5. Lancer le serveur en hot reload avec Air :
+
+
+air
+
+
+> Air surveille les changements et rebuild/restart automatiquement le serveur.
+
+6. Debugger avec Delve :
+
+dlv debug ./cmd/api/main.go --headless --listen=:2345 --api-version=2
+
+
+### 2. Avec Docker CLI
+
+1. Construire l’image Docker :
+
+
+docker build -t go-backend-template -f .devcontainer/Dockerfile .
+
+
+2. Lancer le conteneur :
+
+
+docker run -it --rm -v ${PWD}:/workspace -p 8080:8080 go-backend-template
+
+
+3. Dans le conteneur, lancer Air :
+
+
+air
+
+
+> Le projet est maintenant accessible sur `http://localhost:8080`
+
+
+## Commandes utiles
+
+* **Hot reload** : `air`
+* **Build binaire** : `go build -o ./tmp/main cmd/api/main.go`
+* **Run binaire** : `./tmp/main`
+* **Debug** : `dlv debug ./cmd/api/main.go`
+* **Liste des fichiers** : `ls -R` ou `Get-ChildItem -Recurse` (PowerShell)
+
+## Configuration Air (.air.toml)
+
+
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/main cmd/api/main.go"
+  bin = "tmp/main"
+  include_ext = ["go", "tpl", "tmpl", "html"]
+
+[log]
+  time = true
+
+
+
+## Prochaines étapes
+
+* Ajouter un front React séparé et connecter avec Docker Compose
+* Ajouter des tests unitaires et d’intégration
+* Ajouter un fichier `.env` pour la configuration
+* Versionner le projet sur GitHub et utiliser ce repo comme **template** pour de futurs projets
+
+
+
+## Notes
+
+* Tous les outils sont déjà installés dans le devcontainer : Go, Air, Delve
+* Port exposé par défaut : `8080`
+* La structure interne est prête à être réutilisée comme template pour d’autres projets
+
+
+## Contribution
+
+Pour créer un nouveau projet à partir de ce template :
+
+1. Cloner le dépôt
+2. Renommer le module dans `go.mod` (`module example.com/mon-projet`)
+3. Adapter les routes, services et modèles
+4. Construire l’image Docker avec `docker build ...`
+5. Lancer le projet avec Air ou Delve
+
